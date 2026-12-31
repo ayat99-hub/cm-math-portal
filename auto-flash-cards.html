@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>عرض البطاقات المتتالي — CM Math</title>
+  <style>
+    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 640px;
+      background: #1e293b;
+      border-radius: 20px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0,0,0,.35);
+    }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    .sub { margin: 0 0 16px; color: #cbd5e1; font-size: .95rem; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    select, button {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: .98rem;
+      cursor: pointer;
+    }
+    select { background: #0f172a; color: #f8fafc; border: 1px solid #334155; }
+    .start { background: #16a34a; color: #fff; font-weight: 700; }
+    .stop { background: #dc2626; color: #fff; font-weight: 700; }
+    .sec { background: #334155; color: #fff; }
+
+    .stage {
+      height: 340px;
+      background: #0f172a;
+      border: 2px solid #334155;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .counter {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: #334155;
+      color: #f8fafc;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: .95rem;
+    }
+    .stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .big-icon {
+      font-size: 8.5rem;
+      line-height: 1;
+    }
+    .ready-msg {
+      font-size: 1.3rem;
+      color: #facc15;
+      font-weight: 700;
+      padding: 0 16px;
+    }
+    .recap {
+      display: none;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 1.05rem;
+      color: #4ade80;
+      margin-top: 10px;
+      line-height: 1.8;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>عرض البطاقات المتتالي</h1>
+    <p class="sub">تمرّ البطاقات تلقائيًا واحدة وراء الأخرى والطالب يذكرها أثناء مرورها</p>
+
+    <div class="controls">
+      <label>
+        السرعة:
+        <select id="speed">
+          <option value="700">سريع جدًا (0.7 ث)</option>
+          <option value="1000" selected>سريع (1 ث)</option>
+          <option value="1500">متوسط (1.5 ث)</option>
+          <option value="2000">هادئ (2 ث)</option>
+        </select>
+      </label>
+      <label>
+        العدد:
+        <select id="count">
+          <option value="5">5 بطاقات</option>
+          <option value="8" selected>8 بطاقات</option>
+          <option value="10">10 بطاقات</option>
+        </select>
+      </label>
+      <button class="start" id="startBtn">ابدأ العرض</button>
+      <button class="stop" id="stopBtn">إيقاف</button>
+      <button class="sec" id="recapBtn">كشف القائمة</button>
+    </div>
+
+    <div class="stage">
+      <div class="counter" id="counter">0 / 0</div>
+      <div id="content"><div class="ready-msg">اضغط «ابدأ العرض» لتمرّ البطاقات</div></div>
+    </div>
+
+    <div class="recap" id="recap"></div>
+  </div>
+
+  <script>
+    // إذا أضفتِ صورك في مجلد images ستظهر الصور، وإلا سيظهر الرمز الكبير تلقائيًا
+    const DECK = [
+      { label: "قلم",    icon: "🖊️", img: "images/pen.jpg" },
+      { label: "سيارة",  icon: "🚗", img: "images/car.jpg" },
+      { label: "باب",    icon: "🚪", img: "images/door.jpg" },
+      { label: "مطبخ",   icon: "🍳", img: "images/kitchen.jpg" },
+      { label: "رجل",    icon: "👨", img: "images/man.jpg" },
+      { label: "امرأة",  icon: "👩", img: "images/woman.jpg" },
+      { label: "سكين",   icon: "🔪", img: "images/knife.jpg" },
+      { label: "شوكة",   icon: "🍽️", img: "images/fork.jpg" },
+      { label: "كتاب",   icon: "📕", img: "images/book.jpg" },
+      { label: "مفتاح",  icon: "🔑", img: "images/key.jpg" },
+      { label: "كوب",    icon: "☕", img: "images/cup.jpg" },
+      { label: "تفاحة",  icon: "🍎", img: "images/apple.jpg" }
+    ];
+
+    let sequence = [];
+    let index = 0;
+    let timerId = null;
+
+    const content = document.getElementById("content");
+    const counter = document.getElementById("counter");
+    const recap = document.getElementById("recap");
+    const speedEl = document.getElementById("speed");
+    const countEl = document.getElementById("count");
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function stopShow(msg = "تم إيقاف العرض") {
+      clearTimeout(timerId);
+      timerId = null;
+      if (msg) content.innerHTML = `<div class="ready-msg">${msg}</div>`;
+    }
+
+    function showCard(card) {
+      if (!card.img) {
+        content.innerHTML = `<div class="big-icon">${card.icon}</div>`;
+        return;
+      }
+      content.innerHTML = `
+        <img src="${card.img}" alt="${card.label}"
+             onerror="this.replaceWith(Object.assign(document.createElement('div'), {className:'big-icon', textContent:'${card.icon}'}));" />
+      `;
+    }
+
+    function playNext() {
+      if (index >= sequence.length) {
+        stopShow("انتهت المجموعة!");
+        return;
+      }
+      counter.textContent = `${index + 1} / ${sequence.length}`;
+      showCard(sequence[index]);
+      index++;
+      timerId = setTimeout(playNext, Number(speedEl.value));
+    }
+
+    function startShow() {
+      stopShow("");
+      recap.style.display = "none";
+      const total = Math.min(Number(countEl.value), DECK.length);
+      sequence = shuffle(DECK).slice(0, total);
+      index = 0;
+      playNext();
+    }
+
+    document.getElementById("startBtn").addEventListener("click", startShow);
+    document.getElementById("stopBtn").addEventListener("click", () => stopShow("تم إيقاف العرض"));
+    document.getElementById("recapBtn").addEventListener("click", () => {
+      if (!sequence.length) return;
+      recap.style.display = "block";
+      recap.textContent = "ما ظهر بالترتيب: " + sequence.map(c => c.label).join(" — ");
+    });
+  </script>
+</body>
+</html>

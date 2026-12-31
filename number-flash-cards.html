@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بطاقات أرقام سريعة — CM Math</title>
+  <style>
+    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #f1f5f9;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 640px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 20px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, .08);
+    }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; color: #0f172a; }
+    .sub { margin: 0 0 16px; color: #475569; font-size: .95rem; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    select, button {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: .98rem;
+      cursor: pointer;
+    }
+    select { background: #f8fafc; color: #0f172a; border: 1px solid #94a3b8; }
+    .start { background: #16a34a; color: #fff; font-weight: 700; }
+    .stop { background: #dc2626; color: #fff; font-weight: 700; }
+    .sec { background: #e2e8f0; color: #0f172a; font-weight: 700; }
+    .stage {
+      height: 340px;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .counter {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: .95rem;
+    }
+    .big-num {
+      font-size: 8.5rem;
+      font-weight: 800;
+      color: #1d4ed8;
+      line-height: 1;
+      user-select: none;
+    }
+    .ready-msg {
+      font-size: 1.3rem;
+      color: #334155;
+      font-weight: 700;
+      padding: 0 16px;
+    }
+    .recap {
+      display: none;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 1.15rem;
+      color: #166534;
+      margin-top: 10px;
+      line-height: 1.8;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>بطاقات أرقام سريعة</h1>
+    <p class="sub">تمرّ الأرقام تلقائيًا بدون علامات — اقرأها بصوت عالٍ واحفظ ترتيبها</p>
+
+    <div class="controls">
+      <label>
+        النمط:
+        <select id="mode">
+          <option value="mixed" selected>مكسّ (مفرد + عشرات)</option>
+          <option value="single">أرقام مفردة (1–9)</option>
+          <option value="tens">مضاعفات وعشرات (10–90)</option>
+          <option value="preset">سلسلة جاهزة</option>
+        </select>
+      </label>
+      <label>
+        السرعة:
+        <select id="speed">
+          <option value="500">خاطف (0.5 ث)</option>
+          <option value="800" selected>سريع (0.8 ث)</option>
+          <option value="1200">متوسط (1.2 ث)</option>
+          <option value="1800">هادئ (1.8 ث)</option>
+        </select>
+      </label>
+      <label>
+        العدد:
+        <select id="count">
+          <option value="6">6 أرقام</option>
+          <option value="8">8 أرقام</option>
+          <option value="10">10 أرقام</option>
+          <option value="15">15 رقمًا</option>
+          <option value="20" selected>20 رقمًا</option>
+          <option value="30">30 رقمًا</option>
+          <option value="50">50 رقمًا</option>
+        </select>
+      </label>
+      <button class="start" id="startBtn">ابدأ العرض</button>
+      <button class="stop" id="stopBtn">إيقاف</button>
+      <button class="sec" id="recapBtn">كشف الأرقام</button>
+    </div>
+
+    <div class="stage">
+      <div class="counter" id="counter">0 / 0</div>
+      <div id="content"><div class="ready-msg">اضغط «ابدأ العرض» لبدء سلسلة الأرقام</div></div>
+    </div>
+
+    <div class="recap" id="recap"></div>
+  </div>
+
+  <script>
+    const SINGLE = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+    const TENS = [10, 15, 20, 25, 30, 35, 40, 50, 60, 75, 80, 90];
+    const PRESET = [4, 6, 5, 2, 7, 3, 4, 20, 25, 30];
+
+    let sequence = [];
+    let index = 0;
+    let timerId = null;
+
+    const content = document.getElementById("content");
+    const counter = document.getElementById("counter");
+    const recap = document.getElementById("recap");
+    const modeEl = document.getElementById("mode");
+    const speedEl = document.getElementById("speed");
+    const countEl = document.getElementById("count");
+
+    function stopShow(msg = "تم إيقاف العرض") {
+      clearTimeout(timerId);
+      timerId = null;
+      if (msg) content.innerHTML = `<div class="ready-msg">${msg}</div>`;
+    }
+
+    function buildSequence(total) {
+      const mode = modeEl.value;
+      if (mode === "preset") {
+        const result = [];
+        for (let i = 0; i < total; i++) {
+          result.push(PRESET[i % PRESET.length]);
+        }
+        return result;
+      }
+
+      const pool = mode === "single"
+        ? SINGLE
+        : mode === "tens"
+          ? TENS
+          : [...SINGLE, ...TENS];
+
+      const result = [];
+      for (let i = 0; i < total; i++) {
+        let pick;
+        do {
+          pick = pool[Math.floor(Math.random() * pool.length)];
+        } while (i > 0 && pick === result[i - 1]);
+        result.push(pick);
+      }
+      return result;
+    }
+
+    function playNext() {
+      if (index >= sequence.length) {
+        stopShow("انتهت السلسلة!");
+        return;
+      }
+      counter.textContent = `${index + 1} / ${sequence.length}`;
+      content.innerHTML = `<div class="big-num">${sequence[index]}</div>`;
+      index++;
+      timerId = setTimeout(playNext, Number(speedEl.value));
+    }
+
+    function startShow() {
+      stopShow("");
+      recap.style.display = "none";
+      const total = Number(countEl.value);
+      sequence = buildSequence(total);
+      index = 0;
+      playNext();
+    }
+
+    document.getElementById("startBtn").addEventListener("click", startShow);
+    document.getElementById("stopBtn").addEventListener("click", () => stopShow("تم إيقاف العرض"));
+    document.getElementById("recapBtn").addEventListener("click", () => {
+      if (!sequence.length) return;
+      recap.style.display = "block";
+      recap.textContent = "الأرقام بالترتيب: " + sequence.join("  —  ");
+    });
+  </script>
+</body>
+</html>

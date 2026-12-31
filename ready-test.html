@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اختبار جاهزية الحساب الذهني — CM Math</title>
+  <style>
+    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+    body {
+      margin: 0;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 16px;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, .06);
+    }
+    h1 { margin: 0 0 4px; font-size: 1.4rem; text-align: center; }
+    .sub { margin: 0 0 14px; color: #475569; font-size: .92rem; text-align: center; }
+    .student-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    .student-input {
+      border: 1px solid #94a3b8;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: .95rem;
+      min-width: 220px;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .badge {
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: .9rem;
+    }
+
+    .section {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .sec-title {
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: #1e293b;
+    }
+    .btn-sm {
+      border: 0;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: .85rem;
+      font-weight: 700;
+      background: #e2e8f0;
+      color: #0f172a;
+      cursor: pointer;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      direction: ltr;
+    }
+    @media (max-width: 480px) {
+      .grid { grid-template-columns: repeat(5, 1fr); }
+    }
+    .num-box {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 4px;
+      font-size: 1.5rem;
+      font-weight: 800;
+      text-align: center;
+      color: #0f172a;
+      cursor: pointer;
+      user-select: none;
+    }
+    .num-box.ok {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #166534;
+    }
+    .num-box.no {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #991b1b;
+    }
+    .hint {
+      font-size: .85rem;
+      color: #64748b;
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 480px) {
+      .cards { grid-template-columns: 1fr; }
+    }
+    .q-card {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+    .q-pic {
+      font-size: 2.2rem;
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+    .q-text {
+      font-weight: 700;
+      font-size: .98rem;
+      margin-bottom: 8px;
+      color: #334155;
+    }
+    .q-btns {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+    }
+    .q-btn {
+      border: 0;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: .85rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .q-btn.active-ok { background: #16a34a; color: #fff; }
+    .q-btn.active-no { background: #dc2626; color: #fff; }
+
+    .summary {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-weight: 700;
+    }
+    .reset-all {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: .95rem;
+      font-weight: 700;
+      background: #2563eb;
+      color: #fff;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>اختبار الجاهزية — CM Math</h1>
+    <p class="sub">اضغطي على الرقم: مرة (أخضر = صح)، مرتين (أحمر = خطأ)، ثالثة (إلغاء)</p>
+
+    <div class="student-row">
+      <input type="text" class="student-input" id="studentName" placeholder="اسم الطالب (اختياري)" />
+      <div class="badge" id="roundBadge">نموذج رقم #1</div>
+    </div>
+
+    <!-- السؤال 1 -->
+    <div class="section">
+      <div class="sec-head">
+        <div class="sec-title">1) اقرأ الأرقام من 0 إلى 10 (30 رقمًا)</div>
+        <button class="btn-sm" id="shuffle1">تغيير الترتيب</button>
+      </div>
+      <div class="grid" id="grid1"></div>
+      <div class="hint" id="stat1">تم التقييم: 0 / 30</div>
+    </div>
+
+    <!-- السؤال 2 -->
+    <div class="section">
+      <div class="sec-head">
+        <div class="sec-title">2) اقرأ الأرقام من 11 إلى 20 (30 رقمًا)</div>
+        <button class="btn-sm" id="shuffle2">تغيير الترتيب</button>
+      </div>
+      <div class="grid" id="grid2"></div>
+      <div class="hint" id="stat2">تم التقييم: 0 / 30</div>
+    </div>
+
+    <!-- السؤال 3 -->
+    <div class="section">
+      <div class="sec-head">
+        <div class="sec-title">3) العدّ وتمييز الصور (تتغير مع كل طالب)</div>
+        <button class="btn-sm" id="shuffle3">تغيير الصور</button>
+      </div>
+      <div class="cards" id="cards"></div>
+    </div>
+
+    <div class="summary">
+      <div id="totalText">النتيجة: صح 0 | خطأ 0</div>
+      <button class="reset-all" id="resetBtn">اختبار طالب جديد</button>
+    </div>
+  </div>
+
+  <script>
+    const PIC_BANK = [
+      { icon: "🍎", label: "التفاحات", name: "تفاحة" },
+      { icon: "⭐", label: "النجوم", name: "نجمة" },
+      { icon: "🎈", label: "البالونات", name: "بالون" },
+      { icon: "🚗", label: "السيارات", name: "سيارة" },
+      { icon: "🌸", label: "الزهور", name: "زهرة" },
+      { icon: "🦋", label: "الفراشات", name: "فراشة" },
+      { icon: "📕", label: "الكتب", name: "كتاب" },
+      { icon: "🍌", label: "الموز", name: "موزة" }
+    ];
+
+    let roundNum = 1;
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function buildPool(min, max, count) {
+      const arr = [];
+      for (let i = 0; i < count; i++) {
+        let pick;
+        do {
+          pick = Math.floor(Math.random() * (max - min + 1)) + min;
+        } while (i > 0 && pick === arr[i - 1]);
+        arr.push(pick);
+      }
+      return arr;
+    }
+
+    function updateStats() {
+      const allBoxes = document.querySelectorAll(".num-box");
+      let ok = 0, no = 0;
+      allBoxes.forEach(b => {
+        if (b.dataset.state === "ok") ok++;
+        if (b.dataset.state === "no") no++;
+      });
+
+      const g1Done = Array.from(document.querySelectorAll("#grid1 .num-box")).filter(b => b.dataset.state !== "").length;
+      document.getElementById("stat1").textContent = `تم التقييم: ${g1Done} / 30`;
+
+      const g2Done = Array.from(document.querySelectorAll("#grid2 .num-box")).filter(b => b.dataset.state !== "").length;
+      document.getElementById("stat2").textContent = `تم التقييم: ${g2Done} / 30`;
+
+      document.querySelectorAll(".q-card").forEach(c => {
+        if (c.dataset.state === "ok") ok++;
+        if (c.dataset.state === "no") no++;
+      });
+
+      const name = document.getElementById("studentName").value.trim();
+      const prefix = name ? `${name} — ` : "";
+      document.getElementById("totalText").textContent = `${prefix}النتيجة: صح ${ok} | خطأ ${no}`;
+    }
+
+    function renderGrid(id, min, max) {
+      const grid = document.getElementById(id);
+      grid.innerHTML = "";
+      const nums = buildPool(min, max, 30);
+      nums.forEach(n => {
+        const div = document.createElement("div");
+        div.className = "num-box";
+        div.textContent = n;
+        div.dataset.state = "";
+        div.addEventListener("click", () => {
+          if (div.dataset.state === "") {
+            div.dataset.state = "ok";
+            div.className = "num-box ok";
+          } else if (div.dataset.state === "ok") {
+            div.dataset.state = "no";
+            div.className = "num-box no";
+          } else {
+            div.dataset.state = "";
+            div.className = "num-box";
+          }
+          updateStats();
+        });
+        grid.appendChild(div);
+      });
+      updateStats();
+    }
+
+    function renderCards() {
+      const box = document.getElementById("cards");
+      box.innerHTML = "";
+      const chosen = shuffle(PIC_BANK).slice(0, 4);
+      const questions = [
+        { pic: chosen[0].icon.repeat(Math.floor(Math.random() * 4) + 2), text: `كم عدد ${chosen[0].label}؟` },
+        { pic: chosen[1].icon.repeat(Math.floor(Math.random() * 4) + 2), text: `كم عدد ${chosen[1].label}؟` },
+        { pic: chosen[2].icon.repeat(Math.floor(Math.random() * 3) + 2), text: `كم عدد ${chosen[2].label}؟` },
+        { pic: chosen[3].icon, text: "ماذا يظهر في الصورة؟" }
+      ];
+
+      questions.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "q-card";
+        card.dataset.state = "";
+        card.innerHTML = `
+          <div class="q-pic">${item.pic}</div>
+          <div class="q-text">${item.text}</div>
+          <div class="q-btns">
+            <button class="q-btn ok-b">صح</button>
+            <button class="q-btn no-b">خطأ</button>
+          </div>
+        `;
+        const okB = card.querySelector(".ok-b");
+        const noB = card.querySelector(".no-b");
+        okB.addEventListener("click", () => {
+          card.dataset.state = "ok";
+          okB.classList.add("active-ok");
+          noB.classList.remove("active-no");
+          updateStats();
+        });
+        noB.addEventListener("click", () => {
+          card.dataset.state = "no";
+          noB.classList.add("active-no");
+          okB.classList.remove("active-ok");
+          updateStats();
+        });
+        box.appendChild(card);
+      });
+      updateStats();
+    }
+
+    function newStudentTest() {
+      roundNum++;
+      document.getElementById("roundBadge").textContent = `نموذج رقم #${roundNum}`;
+      document.getElementById("studentName").value = "";
+      renderGrid("grid1", 0, 10);
+      renderGrid("grid2", 11, 20);
+      renderCards();
+    }
+
+    document.getElementById("shuffle1").addEventListener("click", () => renderGrid("grid1", 0, 10));
+    document.getElementById("shuffle2").addEventListener("click", () => renderGrid("grid2", 11, 20));
+    document.getElementById("shuffle3").addEventListener("click", renderCards);
+    document.getElementById("resetBtn").addEventListener("click", newStudentTest);
+    document.getElementById("studentName").addEventListener("input", updateStats);
+
+    renderGrid("grid1", 0, 10);
+    renderGrid("grid2", 11, 20);
+    renderCards();
+  </script>
+</body>
+</html>

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CM Math — بوابة الألعاب والتدريب</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --accent: #0f766e;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px 16px 48px;
+    }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    #lock-screen {
+      max-width: 420px;
+      margin: 60px auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    #lock-screen h2 { margin: 0 0 8px; color: var(--primary-dark); }
+    #lock-screen p { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+    #lock-screen input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    #lock-error {
+      color: #b91c1c;
+      font-size: 0.88rem;
+      min-height: 20px;
+      margin-bottom: 8px;
+    }
+    #portal { display: none; }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 24px;
+      border-radius: 18px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    header p { margin: 0; opacity: 0.92; font-size: 0.95rem; }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      width: 100%;
+      max-width: 420px;
+    }
+    .search-box {
+      flex: 1;
+      min-width: 200px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.95rem;
+      color: var(--text);
+    }
+    h2.section-title {
+      font-size: 1.1rem;
+      color: var(--primary-dark);
+      margin: 22px 0 12px;
+      padding-right: 10px;
+      border-right: 4px solid var(--accent);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .card h3 { margin: 0 0 4px; font-size: 1rem; }
+    .card span { font-size: 0.82rem; color: var(--muted); }
+    .btn {
+      display: inline-block;
+      text-align: center;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .btn:hover { background: var(--primary-dark); }
+    .btn.secondary { background: var(--accent); }
+    .btn.light { background: rgba(255, 255, 255, 0.18); }
+  </style>
+</head>
+<body>
+  <section id="lock-screen">
+    <h2>بوابة CM Math</h2>
+    <p>أدخلي كود الوصول الخاص بالمدربين لفتح لوحة الألعاب</p>
+    <input id="passcode" type="password" placeholder="اكتبي كود الدخول هنا" autocomplete="off" />
+    <div id="lock-error"></div>
+    <button class="btn" style="width:100%" id="unlock-btn">دخول البوابة</button>
+  </section>
+
+  <main class="container" id="portal">
+    <header>
+      <div>
+        <h1>CM Math — الحساب الذهني الإبداعي</h1>
+        <p>لوحة تشغيل سريعة لحصص Zoom وتدريب المدربين</p>
+      </div>
+      <div class="header-actions">
+        <input id="search" class="search-box" type="search" placeholder="ابحثي عن أداة أو لعبة..." />
+        <button class="btn light" id="lock-btn" type="button">قفل</button>
+      </div>
+    </header>
+
+    <h2 class="section-title">المعداد التفاعلي (إصدارات المدرب)</h2>
+    <div class="grid">
+      <div class="card" data-name="معداد إدلبي 3 abacus">
+        <div><h3>معداد CM Math — إصدار 3</h3><span>trainer3</span></div>
+        <a class="btn" href="trainer3.html">فتح الأداة</a>
+      </div>
+      <div class="card" data-name="معداد إدلبي 4 abacus">
+        <div><h3>معداد CM Math — إصدار 4</h3><span>trainer4</span></div>
+        <a class="btn" href="trainer4.html">فتح الأداة</a>
+      </div>
+      <div class="card" data-name="معداد إدلبي 5 abacus">
+        <div><h3>معداد CM Math — إصدار 5</h3><span>trainer5</span></div>
+        <a class="btn" href="trainer5.html">فتح الأداة</a>
+      </div>
+    </div>
+
+    <h2 class="section-title">ألعاب الحساب والذاكرة</h2>
+    <div class="grid">
+      <div class="card" data-name="الذاكرة memory">
+        <div><h3>الذاكرة البصرية</h3><span>memory-new</span></div>
+        <a class="btn secondary" href="memory-new.html">تشغيل اللعبة</a>
+      </div>
+      <div class="card" data-name="الرقم المفقود missing">
+        <div><h3>الرقم المفقود</h3><span>missing-number</span></div>
+        <a class="btn secondary" href="missing-number.html">تشغيل اللعبة</a>
+      </div>
+      <div class="card" data-name="بطاقات الأرقام flash">
+        <div><h3>بطاقات الأرقام</h3><span>number-flash-cards</span></div>
+        <a class="btn secondary" href="number-flash-cards.html">تشغيل اللعبة</a>
+      </div>
+      <div class="card" data-name="البطاقات التلقائية auto flash">
+        <div><h3>البطاقات التلقائية</h3><span>auto-flash-cards</span></div>
+        <a class="btn secondary" href="auto-flash-cards.html">تشغيل اللعبة</a>
+      </div>
+    </div>
+
+    <h2 class="section-title">التركيز والاختبارات</h2>
+    <div class="grid">
+      <div class="card" data-name="ألوان الأطفال stroop kids">
+        <div><h3>ألوان الأطفال (Stroop)</h3><span>stroop-kids</span></div>
+        <a class="btn" href="stroop-kids.html">فتح النشاط</a>
+      </div>
+      <div class="card" data-name="الألوان السريعة stroop flash">
+        <div><h3>الألوان السريعة (Stroop)</h3><span>stroop-flash</span></div>
+        <a class="btn" href="stroop-flash.html">فتح النشاط</a>
+      </div>
+      <div class="card" data-name="اختبار الجاهزية ready test">
+        <div><h3>اختبار الجاهزية</h3><span>ready-test</span></div>
+        <a class="btn" href="ready-test.html">بدء الاختبار</a>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const ACCESS_CODE = "LA2026";
+    const STORAGE_KEY = "cm_math_unlocked";
+
+    const lockScreen = document.getElementById("lock-screen");
+    const portal = document.getElementById("portal");
+    const passcodeInput = document.getElementById("passcode");
+    const lockError = document.getElementById("lock-error");
+    const unlockBtn = document.getElementById("unlock-btn");
+    const lockBtn = document.getElementById("lock-btn");
+
+    function showPortal() {
+      lockScreen.style.display = "none";
+      portal.style.display = "block";
+    }
+
+    function showLock() {
+      sessionStorage.removeItem(STORAGE_KEY);
+      portal.style.display = "none";
+      lockScreen.style.display = "block";
+      passcodeInput.value = "";
+      lockError.textContent = "";
+    }
+
+    if (sessionStorage.getItem(STORAGE_KEY) === "1") {
+      showPortal();
+    }
+
+    function tryUnlock() {
+      if (passcodeInput.value.trim() === ACCESS_CODE) {
+        sessionStorage.setItem(STORAGE_KEY, "1");
+        lockError.textContent = "";
+        showPortal();
+      } else {
+        lockError.textContent = "الكود غير صحيح، حاولي مرة أخرى.";
+      }
+    }
+
+    unlockBtn.addEventListener("click", tryUnlock);
+    passcodeInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") tryUnlock();
+    });
+    lockBtn.addEventListener("click", showLock);
+
+    const searchInput = document.getElementById("search");
+    const cards = Array.from(document.querySelectorAll(".card"));
+    searchInput.addEventListener("input", () => {
+      const q = searchInput.value.trim().toLowerCase();
+      cards.forEach((card) => {
+        const text = (card.dataset.name + " " + card.innerText).toLowerCase();
+        card.style.display = text.includes(q) ? "" : "none";
+      });
+    });
+  </script>
+</body>
+</html>

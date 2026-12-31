@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ألوان وأشكال (6–7 سنوات) — CM Math</title>
+  <style>
+    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #f1f5f9;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 620px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 22px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, .08);
+    }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    .sub { margin: 0 0 16px; color: #475569; font-size: 1rem; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    select, button {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: .98rem;
+      cursor: pointer;
+    }
+    select { background: #f8fafc; color: #0f172a; border: 1px solid #94a3b8; }
+    .start { background: #16a34a; color: #fff; font-weight: 700; }
+    .stop { background: #dc2626; color: #fff; font-weight: 700; }
+    .stage {
+      height: 320px;
+      background: #ffffff;
+      border-radius: 22px;
+      border: 12px solid #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .counter {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: .95rem;
+    }
+    .shape {
+      font-size: 7.5rem;
+      line-height: 1;
+      user-select: none;
+    }
+    .hint {
+      margin-top: 10px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #334155;
+    }
+    .ready { font-size: 1.25rem; font-weight: 700; color: #334155; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>ألوان وأشكال سريعة</h1>
+    <p class="sub">انظر إلى <strong>لون الإطار</strong> وقل اسمه بصوت عالٍ</p>
+
+    <div class="controls">
+      <label>
+        السرعة:
+        <select id="speed">
+          <option value="1800">سريع للصغار (1.8 ث)</option>
+          <option value="2500" selected>مناسب (2.5 ث)</option>
+          <option value="3500">هادئ (3.5 ث)</option>
+        </select>
+      </label>
+      <label>
+        العدد:
+        <select id="count">
+          <option value="6">6 بطاقات</option>
+          <option value="8" selected>8 بطاقات</option>
+          <option value="12">12 بطاقة</option>
+        </select>
+      </label>
+      <button class="start" id="startBtn">ابدأ العرض</button>
+      <button class="stop" id="stopBtn">إيقاف</button>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="counter" id="counter" dir="ltr">0 / 0</div>
+      <div id="view"><div class="ready">اضغط «ابدأ العرض»</div></div>
+    </div>
+  </div>
+
+  <script>
+    const FRAMES = [
+      { name: "أحمر",  hex: "#dc2626" },
+      { name: "أزرق",  hex: "#1d4ed8" },
+      { name: "أخضر",  hex: "#15803d" },
+      { name: "أصفر",  hex: "#eab308" }
+    ];
+
+    const SHAPES = ["⭐", "❤️", "⚽", "🎈", "🌸", "🦋"];
+
+    let rounds = [];
+    let idx = 0;
+    let timer = null;
+
+    const stage = document.getElementById("stage");
+    const view = document.getElementById("view");
+    const counter = document.getElementById("counter");
+    const speedEl = document.getElementById("speed");
+    const countEl = document.getElementById("count");
+
+    function stopGame(msg = "تم الإيقاف") {
+      clearTimeout(timer);
+      timer = null;
+      stage.style.borderColor = "#cbd5e1";
+      if (msg) view.innerHTML = `<div class="ready">${msg}</div>`;
+    }
+
+    function makeRounds(total) {
+      const list = [];
+      for (let i = 0; i < total; i++) {
+        const frame = FRAMES[Math.floor(Math.random() * FRAMES.length)];
+        const shape = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+        list.push({ frame, shape });
+      }
+      return list;
+    }
+
+    function nextCard() {
+      if (idx >= rounds.length) {
+        stopGame("أحسنت! انتهت الجولة");
+        return;
+      }
+      const r = rounds[idx];
+      counter.textContent = `${idx + 1} / ${rounds.length}`;
+      stage.style.borderColor = r.frame.hex;
+      view.innerHTML = `
+        <div class="shape">${r.shape}</div>
+        <div class="hint">لون الإطار؟</div>
+      `;
+      idx++;
+      timer = setTimeout(nextCard, Number(speedEl.value));
+    }
+
+    document.getElementById("startBtn").addEventListener("click", () => {
+      stopGame("");
+      rounds = makeRounds(Number(countEl.value));
+      idx = 0;
+      nextCard();
+    });
+
+    document.getElementById("stopBtn").addEventListener("click", () => stopGame("تم الإيقاف"));
+  </script>
+</body>
+</html>

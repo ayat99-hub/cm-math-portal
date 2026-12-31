@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تطابق الصور - CM Math</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 12px 36px;
+    }
+    h1 { font-size: 1.5rem; margin-bottom: 6px; color: #38bdf8; }
+    .sub { color: #cbd5e1; font-size: 0.94rem; margin-bottom: 14px; text-align: center; }
+    .bar {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 16px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      background: rgba(255,255,255,0.06);
+      padding: 8px 16px;
+      border-radius: 12px;
+    }
+    .grid {
+      display: grid;
+      gap: 12px;
+      justify-content: center;
+      width: 100%;
+      max-width: 360px;
+      margin-bottom: 18px;
+    }
+    .card {
+      aspect-ratio: 1 / 1;
+      border-radius: 16px;
+      border: 2px solid #60a5fa;
+      background: #1e293b;
+      color: #ffffff;
+      font-size: 2.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.15s, background 0.15s;
+    }
+    .card:active { transform: scale(0.94); }
+    .card.hidden {
+      background: #2563eb;
+      border-color: #93c5fd;
+      color: #ffffff;
+      font-size: 1.8rem;
+      font-weight: 800;
+    }
+    .card.matched {
+      background: #15803d;
+      border-color: #4ade80;
+      cursor: default;
+    }
+    .card.wrong {
+      background: #b91c1c;
+      border-color: #f87171;
+    }
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    button.ctrl {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #2563eb;
+      color: #ffffff;
+      font-size: 0.95rem;
+    }
+    button.ctrl.sec { background: #334155; }
+    .status {
+      margin-top: 16px;
+      font-weight: 700;
+      min-height: 28px;
+      color: #facc15;
+      text-align: center;
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>لعبة تطابق الصور</h1>
+  <p class="sub">احفظ أماكن الصور ثم اضغط على كل صورتين متشابهتين</p>
+
+  <div class="bar">
+    <div>المرحلة: <span id="level">1</span></div>
+    <div>النقاط: <span id="score">0</span></div>
+    <div>الأزواج: <span id="pairs">0/2</span></div>
+      <div>الوقت: <span id="timer">00:00</span></div>
+</div>
+  <div class="grid" id="grid"></div>
+
+  <div class="actions">
+    <button class="ctrl" id="restartBtn">إعادة المرحلة 🔄</button>
+    <button class="ctrl sec" id="level1Btn">البداية (4 صور)</button>
+  </div>
+
+  <div class="status" id="status"></div>
+
+  <script>
+    const ICONS = ['🍎', '⭐', '🚗', '🎈', '🐶', '🌸', '⚽', '🦋'];
+
+    const gridEl = document.getElementById('grid');
+    const levelEl = document.getElementById('level');
+    const scoreEl = document.getElementById('score');
+    const pairsEl = document.getElementById('pairs');
+    const statusEl = document.getElementById('status');
+
+    let level = 1;
+    let score = 0;
+    let matchedPairs = 0;
+    let totalPairs = 2;
+    let firstCard = null;
+    let secondCard = null;
+    let lockBoard = true;
+    let countdownId = null;
+    let previewId = null;
+    let elapsedSeconds = 0;
+    let stageTimerId = null;
+    const timerEl = document.getElementById('timer');
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function stopStageTimer() {
+      clearInterval(stageTimerId);
+      stageTimerId = null;
+    }
+
+    function startStageTimer() {
+      stopStageTimer();
+      elapsedSeconds = 0;
+      timerEl.textContent = '00:00';
+      stageTimerId = setInterval(() => {
+        elapsedSeconds++;
+        timerEl.textContent = formatTime(elapsedSeconds);
+      }, 1000);
+    }
+    function clearTimers() {
+      clearInterval(countdownId);
+      clearTimeout(previewId);
+    }
+
+    
+    function getLevelConfig(lvl) {
+      if (lvl === 1) return { pairs: 2, cols: 2, seconds: 3 }; // 4 صور
+      if (lvl === 2) return { pairs: 3, cols: 3, seconds: 4 }; // 6 صور
+      if (lvl === 3) return { pairs: 4, cols: 4, seconds: 5 }; // 8 صور
+      if (lvl === 4) return { pairs: 6, cols: 4, seconds: 6 }; // 12 صورة
+      return { pairs: 8, cols: 4, seconds: 7 };                // 16 صورة
+    }
+    
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startLevel() {
+      clearTimers();
+      const cfg = getLevelConfig(level);
+      totalPairs = cfg.pairs;
+      matchedPairs = 0;
+      firstCard = null;
+      secondCard = null;
+      lockBoard = true;
+
+      levelEl.textContent = level;
+      pairsEl.textContent = `0/${totalPairs}`;
+      gridEl.style.gridTemplateColumns = `repeat(${cfg.cols}, minmax(72px, 1fr))`;
+      gridEl.innerHTML = '';
+
+      const chosen = shuffle(ICONS).slice(0, totalPairs);
+      const deck = shuffle([...chosen, ...chosen]);
+
+      deck.forEach((icon, index) => {
+        const card = document.createElement('button');
+        card.className = 'card';
+        card.dataset.icon = icon;
+        card.dataset.num = index + 1;
+        card.textContent = icon;
+        card.addEventListener('click', () => flipCard(card));
+        gridEl.appendChild(card);
+      });
+
+      let remaining = cfg.seconds;
+      statusEl.textContent = `احفظ أماكن الصور... (${remaining} ث)`;
+
+      countdownId = setInterval(() => {
+        remaining--;
+        if (remaining > 0) {
+          statusEl.textContent = `احفظ أماكن الصور... (${remaining} ث)`;
+        }
+      }, 1000);
+
+      previewId = setTimeout(() => {
+        clearInterval(countdownId);
+        gridEl.querySelectorAll('.card').forEach((c) => {
+          c.classList.add('hidden');
+          c.textContent = c.dataset.num;
+        });
+        lockBoard = false;
+        statusEl.textContent = 'اضغط على صورتين متشابهتين!';
+      }, cfg.seconds * 1000);
+    }
+
+    function flipCard(card) {
+      if (lockBoard || card === firstCard || card.classList.contains('matched')) return;
+
+      card.classList.remove('hidden');
+      card.textContent = card.dataset.icon;
+
+      if (!firstCard) {
+        firstCard = card;
+        return;
+      }
+
+      secondCard = card;
+      lockBoard = true;
+
+      if (firstCard.dataset.icon === secondCard.dataset.icon) {
+        firstCard.classList.add('matched');
+        secondCard.classList.add('matched');
+        matchedPairs++;
+        score += 10;
+        scoreEl.textContent = score;
+        pairsEl.textContent = `${matchedPairs}/${totalPairs}`;
+        resetTurn();
+
+        if (matchedPairs === totalPairs) {
+          statusEl.textContent = 'ممتاز! ننتقل للمرحلة التالية...';
+          setTimeout(() => {
+        level = level + 1;
+            startLevel();
+          }, 1200);
+        } else {
+          statusEl.textContent = 'أحسنت! ابحث عن الزوج التالي';
+        }
+      } else {
+        firstCard.classList.add('wrong');
+        secondCard.classList.add('wrong');
+        statusEl.textContent = 'ليست متشابهة، حاول مرة أخرى';
+        setTimeout(() => {
+          firstCard.classList.remove('wrong');
+          secondCard.classList.remove('wrong');
+          firstCard.classList.add('hidden');
+          secondCard.classList.add('hidden');
+          firstCard.textContent = firstCard.dataset.num
+          secondCard.textContent = secondCard.dataset.num
+          resetTurn();
+        }, 800);
+      }
+    }
+
+    function resetTurn() {
+      firstCard = null;
+      secondCard = null;
+      lockBoard = false;
+    }
+
+    document.getElementById('restartBtn').addEventListener('click', startLevel);
+    document.getElementById('level1Btn').addEventListener('click', () => {
+      level = 1;
+      startLevel();
+    });
+
+    startLevel();
+  </script>
+</body>
+</html>

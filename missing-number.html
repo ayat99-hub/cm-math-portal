@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لعبة الرقم المفقود — CM Math</title>
+  <style>
+    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #f1f5f9;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 720px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 22px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, .08);
+    }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    .sub { margin: 0 0 16px; color: #475569; font-size: .95rem; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    select, button {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: .95rem;
+      cursor: pointer;
+    }
+    select { background: #f8fafc; color: #0f172a; border: 1px solid #94a3b8; }
+    .start { background: #16a34a; color: #fff; font-weight: 700; }
+    .reveal { background: #2563eb; color: #fff; font-weight: 700; }
+    .stage {
+      min-height: 210px;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 12px;
+    }
+    .status {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 18px;
+    }
+    .seq {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      direction: ltr;
+    }
+    .box {
+      min-width: 72px;
+      height: 82px;
+      background: #ffffff;
+      border: 3px solid #94a3b8;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: #0f172a;
+      padding: 0 12px;
+    }
+    .box.missing {
+      background: #fef9c3;
+      border-color: #eab308;
+      color: #b45309;
+    }
+    .box.shown {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #166534;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>لعبة الرقم المفقود</h1>
+    <p class="sub">عرض مباشر للحصة — اطلبي من الطالب نطق الرقم مكان <strong>?</strong></p>
+
+    <div class="controls">
+      <label>
+        النمط:
+        <select id="mode">
+          <option value="seq" selected>متتالي (5–7 سنوات)</option>
+          <option value="step2">قفزات (+2)</option>
+          <option value="step5">قفزات (+5)</option>
+          <option value="step10">مضاعفات (+10)</option>
+          <option value="mem">ذاكرة بصرية (عشوائي)</option>
+        </select>
+      </label>
+      <label>
+        الطول:
+        <select id="len">
+          <option value="4">4 أرقام</option>
+          <option value="5" selected>5 أرقام</option>
+          <option value="6">6 أرقام</option>
+        </select>
+      </label>
+      <button class="start" id="newBtn">سؤال جديد</button>
+      <button class="reveal" id="revealBtn">كشف الإجابة</button>
+    </div>
+
+    <div class="stage">
+      <div class="status" id="status">ما الرقم المفقود؟</div>
+      <div class="seq" id="seq"></div>
+    </div>
+  </div>
+
+  <script>
+    let current = [];
+    let missIdx = -1;
+    let answer = null;
+    let hideTimer = null;
+
+    const modeEl = document.getElementById("mode");
+    const lenEl = document.getElementById("len");
+    const seqEl = document.getElementById("seq");
+    const statusEl = document.getElementById("status");
+
+    function rand(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function renderSequence(hideMissing) {
+      seqEl.innerHTML = "";
+      current.forEach((n, i) => {
+        const div = document.createElement("div");
+        div.className = "box";
+        if (i === missIdx && hideMissing) {
+          div.classList.add("missing");
+          div.textContent = "?";
+        } else if (i === missIdx && !hideMissing) {
+          div.classList.add("shown");
+          div.textContent = n;
+        } else {
+          div.textContent = n;
+        }
+        seqEl.appendChild(div);
+      });
+    }
+
+    function newQuestion() {
+      clearTimeout(hideTimer);
+      const mode = modeEl.value;
+      const len = Number(lenEl.value);
+      current = [];
+
+      if (mode === "mem") {
+        for (let i = 0; i < len; i++) {
+          let p;
+          do { p = rand(1, 9); } while (current.includes(p));
+          current.push(p);
+        }
+        missIdx = rand(0, len - 1);
+        answer = current[missIdx];
+        statusEl.textContent = "احفظ الأرقام جيدًا... ستختفي الآن!";
+        renderSequence(false);
+        hideTimer = setTimeout(() => {
+          statusEl.textContent = "ما الرقم الذي كان مكان علامة ؟";
+          renderSequence(true);
+        }, 2800);
+        return;
+      }
+
+      if (mode === "seq") { const s = rand(1, 12); for (let i = 0; i < len; i++) current.push(s + i); }
+      if (mode === "step2") { const s = rand(1, 5) * 2; for (let i = 0; i < len; i++) current.push(s + i * 2); }
+      if (mode === "step5") { const s = rand(1, 4) * 5; for (let i = 0; i < len; i++) current.push(s + i * 5); }
+      if (mode === "step10") { const s = rand(1, 4) * 10; for (let i = 0; i < len; i++) current.push(s + i * 10); }
+
+      missIdx = rand(0, len - 1);
+      answer = current[missIdx];
+      statusEl.textContent = "ما الرقم المفقود؟";
+      renderSequence(true);
+    }
+
+    document.getElementById("newBtn").addEventListener("click", newQuestion);
+    document.getElementById("revealBtn").addEventListener("click", () => {
+      if (answer === null) return;
+      clearTimeout(hideTimer);
+      renderSequence(false);
+      statusEl.textContent = `الإجابة الصحيحة: ${answer}`;
+    });
+
+    newQuestion();
+  </script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لعبة الألوان المتضادة — CM Math</title>
+  <style>
+    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #f1f5f9;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 640px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 20px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, .08);
+    }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    .sub { margin: 0 0 16px; color: #475569; font-size: .95rem; }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    select, button {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: .98rem;
+      cursor: pointer;
+    }
+    select { background: #f8fafc; color: #0f172a; border: 1px solid #94a3b8; }
+    .start { background: #16a34a; color: #fff; font-weight: 700; }
+    .stop { background: #dc2626; color: #fff; font-weight: 700; }
+    .stage {
+      height: 320px;
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .counter {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: #e2e8f0;
+      color: #0f172a;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: .95rem;
+    }
+    .word {
+      font-size: 5.5rem;
+      font-weight: 900;
+      line-height: 1.1;
+      user-select: none;
+    }
+    .ready { font-size: 1.25rem; font-weight: 700; color: #334155; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>الألوان المتضادة</h1>
+    <p class="sub">انطق <strong>لون الحبر</strong> فقط وليس الكلمة المكتوبة</p>
+
+    <div class="controls">
+      <label>
+        السرعة:
+        <select id="speed">
+          <option value="900">سريع (0.9 ث)</option>
+          <option value="1300" selected>متوسط (1.3 ث)</option>
+          <option value="1900">هادئ (1.9 ث)</option>
+        </select>
+      </label>
+      <label>
+        العدد:
+        <select id="count">
+          <option value="10">10 بطاقات</option>
+          <option value="15" selected>15 بطاقة</option>
+          <option value="25">25 بطاقة</option>
+        </select>
+      </label>
+      <button class="start" id="startBtn">ابدأ العرض</button>
+      <button class="stop" id="stopBtn">إيقاف</button>
+    </div>
+
+    <div class="stage">
+      <div class="counter" id="counter" dir="ltr">0 / 0</div>
+      <div id="view"><div class="ready">اضغط «ابدأ العرض»</div></div>
+    </div>
+  </div>
+
+  <script>
+    const COLORS = [
+      { name: "أحمر",  hex: "#dc2626" },
+      { name: "أزرق",  hex: "#1d4ed8" },
+      { name: "أخضر",  hex: "#15803d" },
+      { name: "أصفر",  hex: "#ca8a04" },
+      { name: "بنفسجي", hex: "#7e22ce" }
+    ];
+
+    let rounds = [];
+    let idx = 0;
+    let timer = null;
+
+    const view = document.getElementById("view");
+    const counter = document.getElementById("counter");
+    const speedEl = document.getElementById("speed");
+    const countEl = document.getElementById("count");
+
+    function stopGame(msg = "تم الإيقاف") {
+      clearTimeout(timer);
+      timer = null;
+      if (msg) view.innerHTML = `<div class="ready">${msg}</div>`;
+    }
+
+    function makeRounds(total) {
+      const list = [];
+      for (let i = 0; i < total; i++) {
+        const word = COLORS[Math.floor(Math.random() * COLORS.length)];
+        let ink;
+        do {
+          ink = COLORS[Math.floor(Math.random() * COLORS.length)];
+        } while (ink.name === word.name);
+        list.push({ word: word.name, hex: ink.hex });
+      }
+      return list;
+    }
+
+    function nextCard() {
+      if (idx >= rounds.length) {
+        stopGame("انتهت الجولة!");
+        return;
+      }
+      const r = rounds[idx];
+      counter.textContent = `${idx + 1} / ${rounds.length}`;
+      view.innerHTML = `<div class="word" style="color:${r.hex}">${r.word}</div>`;
+      idx++;
+      timer = setTimeout(nextCard, Number(speedEl.value));
+    }
+
+    document.getElementById("startBtn").addEventListener("click", () => {
+      stopGame("");
+      rounds = makeRounds(Number(countEl.value));
+      idx = 0;
+      nextCard();
+    });
+
+    document.getElementById("stopBtn").addEventListener("click", () => stopGame("تم الإيقاف"));
+  </script>
+</body>
+</html>
